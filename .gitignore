@@ -1,0 +1,10 @@
+# Saídas geradas pelos scripts (resultado da execução, não código)
+logs/
+reports/
+
+# Logs gravados fora da pasta logs/
+*.log
+
+# Arquivos criados automaticamente pelo Windows
+Thumbs.db
+desktop.ini
