@@ -4,7 +4,7 @@ Laboratório que recria o Active Directory de uma empresa fictícia (Contoso) e 
 com scripts PowerShell, o ciclo de vida das contas: estrutura de OUs, criação de usuários,
 grupos, desligamento (offboarding), permissões de pastas, relatórios e políticas de grupo (GPO).
 
-> 🚧 **Em desenvolvimento.** Script 1 de 7 concluído. Veja o [roteiro](#roteiro).
+> 🚧 **Em desenvolvimento.** Script 2 de 7 concluído. Veja o [roteiro](#roteiro).
 
 ## Ambiente do laboratório
 
@@ -31,7 +31,7 @@ contoso.local
 | # | Script | O que faz | Status |
 |---|---|---|---|
 | 1 | `New-OUStructure.ps1` | Cria as OUs por departamento (TI, RH, Financeiro, Desligados) | ✅ Pronto |
-| 2 | `New-BulkUsers.ps1` | Cria usuários a partir de um CSV, com senha inicial e troca obrigatória no primeiro login | ⏳ Planejado |
+| 2 | `New-BulkUsers.ps1` | Cria usuários a partir de um CSV, com senha inicial e troca obrigatória no primeiro login | ✅ Pronto |
 | 3 | `Set-GroupMembership.ps1` | Cria grupos por departamento e associa os usuários | ⏳ Planejado |
 | 4 | `Disable-Offboarding.ps1` | Desativa a conta, move para Desligados, remove dos grupos e grava log | ⏳ Planejado |
 | 5 | `Set-SharePermissions.ps1` | Cria pastas por departamento com permissões NTFS via grupos | ⏳ Planejado |
