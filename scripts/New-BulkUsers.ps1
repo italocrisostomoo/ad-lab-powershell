@@ -10,8 +10,9 @@
     O script é idempotente: usuários que já existem no domínio são ignorados, então ele pode
     ser executado várias vezes sem duplicar contas.
     Se a OU do departamento não existir, o script emite um aviso, pula o funcionário e segue
-    para o próximo. No final, mostra um resumo com os totais de lidos, já existentes,
-    pulados e criados.
+    para o próximo. Se a criação de um usuário falhar (por exemplo, senha fora da política do domínio), o script
+    avisa o motivo, remove a conta criada pela metade (rollback) e segue para o próximo.
+    No final, mostra um resumo com os totais de lidos, já existentes, pulados, criados e falhas.
 
 .EXAMPLE
     .\New-BulkUsers.ps1
@@ -50,6 +51,7 @@ $senha = Read-Host -Prompt "Senha inicial para os novos usuários" -AsSecureStri
 $jaExistiam = 0
 $pulados = 0
 $criados = 0
+$falhas = 0
 
 foreach ($usuario in $usuarios) {
 
@@ -84,10 +86,21 @@ foreach ($usuario in $usuarios) {
         Enabled               = $true
     }
 
-    New-ADUser @parametrosUsuario
+    try {
+        New-ADUser @parametrosUsuario -ErrorAction Stop
+        Write-Host "Usuário $($usuario.Login) criado com sucesso." -ForegroundColor Green
+        $criados++
+    }
+    catch {
+        Write-Warning "Falha ao criar usuário $($usuario.Login): $($_.Exception.Message)" 
+        $falhas++
 
-    Write-Host "Usuário $($usuario.Login) criado com sucesso." -ForegroundColor Green
-    $criados++
+        $contaParcial = Get-ADUser -Filter "SamAccountName -eq '$($usuario.Login)'"
+        if ($null -ne $contaParcial) {
+            Remove-ADUser -Identity $contaParcial -Confirm:$false
+            Write-Warning "Removida conta parcialmente criada: $($usuario.Login)"
+        }
+    }
 }
 
 Write-Host "Resumo da execução: " -ForegroundColor Cyan
@@ -95,3 +108,4 @@ Write-Host "Usuários lidos do CSV: $($usuarios.Count)" -ForegroundColor Cyan
 Write-Host "Usuários já existentes: $jaExistiam" -ForegroundColor Yellow
 Write-Host "Usuários pulados (OU não existente): $pulados" -ForegroundColor Yellow
 Write-Host "Usuários criados com sucesso: $criados" -ForegroundColor Green
+Write-Host "Falhas ao criar usuários: $falhas" -ForegroundColor Red

@@ -46,6 +46,7 @@ contoso.local
 - **Sem senhas no código nem nos arquivos de dados:** senhas são solicitadas na execução.
 - **OUs protegidas contra exclusão acidental.**
 - **Ajuda integrada:** cada script tem ajuda comentada, consultável com `Get-Help`.
+- **Tratamento de falhas com rollback:** se a criação de um objeto falhar no meio do caminho, o script desfaz o que ficou pela metade, para não deixar contas inconsistentes no domínio.
 
 ## Como executar
 
