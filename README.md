@@ -4,7 +4,7 @@ Laboratório que recria o Active Directory de uma empresa fictícia (Contoso) e 
 com scripts PowerShell, o ciclo de vida das contas: estrutura de OUs, criação de usuários,
 grupos, desligamento (offboarding), permissões de pastas, relatórios e políticas de grupo (GPO).
 
-> 🚧 **Em desenvolvimento.** Script 2 de 7 concluído. Veja o [roteiro](#roteiro).
+> 🚧 **Em desenvolvimento.** Script 3 de 7 concluído. Veja o [roteiro](#roteiro).
 
 ## Ambiente do laboratório
 
@@ -32,7 +32,7 @@ contoso.local
 |---|---|---|---|
 | 1 | `New-OUStructure.ps1` | Cria as OUs por departamento (TI, RH, Financeiro, Desligados) | ✅ Pronto |
 | 2 | `New-BulkUsers.ps1` | Cria usuários a partir de um CSV, com senha inicial e troca obrigatória no primeiro login | ✅ Pronto |
-| 3 | `Set-GroupMembership.ps1` | Cria grupos por departamento e associa os usuários | ⏳ Planejado |
+| 3 | `Set-GroupMembership.ps1` | Cria grupos por departamento e associa os usuários | ✅ Pronto |
 | 4 | `Disable-Offboarding.ps1` | Desativa a conta, move para Desligados, remove dos grupos e grava log | ⏳ Planejado |
 | 5 | `Set-SharePermissions.ps1` | Cria pastas por departamento com permissões NTFS via grupos | ⏳ Planejado |
 | 6 | `Get-ADReport.ps1` | Gera relatório CSV: contas inativas há mais de 30 dias, desativadas e membros por grupo | ⏳ Planejado |
@@ -47,26 +47,29 @@ contoso.local
 - **OUs protegidas contra exclusão acidental.**
 - **Ajuda integrada:** cada script tem ajuda comentada, consultável com `Get-Help`.
 - **Tratamento de falhas com rollback:** se a criação de um objeto falhar no meio do caminho, o script desfaz o que ficou pela metade, para não deixar contas inconsistentes no domínio.
+- **Permissões via grupos (modelo AGDLP):** acessos são concedidos a grupos, nunca diretamente a pessoas; entrar ou sair de um grupo concede ou retira todos os acessos do departamento de uma vez.
 
 ## Como executar
 
 **Pré-requisitos**
 
 - Um controlador de domínio (ou máquina com RSAT) com o módulo `ActiveDirectory`
-- Conta com permissão para criar OUs no domínio (por exemplo, Domain Admins)
+- Conta com permissão para criar OUs, usuários e grupos no domínio (por exemplo, Domain Admins)
 
-**Executando o script 1**
+**Executando os scripts**
 
 ```powershell
 # Se o script estiver em uma pasta de rede e a política da máquina for RemoteSigned,
 # libere a execução apenas para esta janela do PowerShell:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
-# Na pasta raiz do repositório:
+# Na pasta raiz do repositório, nesta ordem:
 .\scripts\New-OUStructure.ps1
+.\scripts\New-BulkUsers.ps1
+.\scripts\Set-GroupMembership.ps1
 
-# Para ver a ajuda completa:
-Get-Help .\scripts\New-OUStructure.ps1 -Full
+# Para ver a ajuda completa de qualquer script (troque pelo nome do script desejado):
+Get-Help .\scripts\Set-GroupMembership.ps1 -Full
 ```
 
 > **Observação:** o domínio `.local` é usado apenas por ser um laboratório. Em produção,
